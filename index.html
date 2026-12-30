@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوكيه تحت القمر</title>
+<meta name="claude:search" content="An animated 3D particle bouquet of red roses under a full moon, in black paper with gold zigzag edges and a red bow. Tap to replay.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07040a}
+#s{position:relative;height:62%}
+#msg{height:38%;box-sizing:border-box;overflow-y:auto;padding:4px 22px calc(20px + env(safe-area-inset-bottom,0px));color:#ffe9e4;text-align:center;font:17px/1.9 system-ui,sans-serif;opacity:0;animation:in 2s 10s forwards}
+@keyframes in{to{opacity:1}}
+#m{position:absolute;left:6%;top:calc(3% + env(safe-area-inset-top,0px));width:min(30vw,20vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 40%,#bbb9c4 0 8%,transparent 18%),radial-gradient(circle at 65% 62%,#c5c3cc 0 10%,transparent 22%),radial-gradient(circle at 55% 30%,#cfcdd6 0 6%,transparent 14%),#f4f2f7;box-shadow:0 0 30px 8px #fff5,0 0 80px 20px #fff2}
+canvas{position:absolute;inset:0}
+pre{display:none!important;margin:0;height:34%;overflow:hidden;box-sizing:border-box;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));font:9px/1.45 monospace;color:#cfc8d6;direction:ltr;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre}
+</style>
+</head>
+<body>
+<div id="s"><div id="m"></div></div><pre id="c"></pre>
+<div id="msg" dir="rtl">
+<p>توته، عارف إننا اتصالحنا، بس لسه حابب أقولك آسف. آسف على كل لحظة زعلتك فيها وخليت قلبك يتقل. 🥺</p>
+<p>وشكرًا إنك سامحتيني. مش هوعدك إني عمري ما هغلط، بس هوعدك إني هحاول ما أكررهاش، وإن زعلك عمره ما يهون عليا. 🤍</p>
+<p>إنتي مش مجرد حد في يومي، إنتي الحتة الحلوة فيه. ضحكتك بتصلّح أي حاجة بايظة، وصوتك بيطمني من غير ما تحسي. 🥰</p>
+<p>لو القمر ده بينوّر الليل، فإنتي بتنوّري أيامي كلها 🌙✨</p>
+<p>بحب تفاصيلك الصغيرة، وزعلك وإنتي قالبة بوزك، وضحكتك وإنتي بتحاولي تخبيها 🙈💕</p>
+<p>عاوز أدخل السنة الجديدة وإنتي جنبي، نضحك أكتر ونزعل أقل، ولو زعلنا ما ننامش غير وإحنا متصالحين. 🤝❤️</p>
+<p>ولو رجع بيا الزمن، هختارك إنتي تاني وتالت ومن غير تفكير 💍🫶</p>
+<p>كل ورده هنا بتقولك حاجة واحدة: بحبك يا حبيبة، يا أحلى توته في الدنيا ❤️🌹😘</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="j">
+const T=THREE,TAU=Math.PI*2,R=Math.random;
+const box=document.getElementById('s'),scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,100);
+const ren=new T.WebGLRenderer({antialias:true,alpha:true});
+const dpr=Math.min(devicePixelRatio,2);ren.setPixelRatio(dpr);box.appendChild(ren.domElement);
+const P=[],C=[],D=[];
+function add(p,c,delay,size,kind=0){P.push(p.x,p.y,p.z);C.push(...c);D.push(delay,size,kind)}
+const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0);
+
+// wrap: pleated black cone with gold zigzag rim
+function cone(y0,y1,r0,r1,tip,spikes,phase,n,start){
+  for(let i=0;i<n;i++){
+    const q=R()*TAU,edge=i<n*.22,t=edge?1-(R()<.5?R()*.025:.09+R()*.02):R();
+    const saw=1-Math.abs(((q*spikes/TAU+phase)%1)*2-1);
+    const y=y0+(y1+tip*saw-y0)*t;
+    const r=(r0+(r1-r0)*Math.pow(t,.8))*(1+.05*Math.sin(q*spikes*2)*t);
+    const k=.07+.07*Math.max(0,Math.sin(q*spikes*2));
+    const gold=edge||(t>.45&&Math.abs(((q*14/TAU+t*2)%1)-.5)<.012);
+    add(V(Math.cos(q)*r,y,Math.sin(q)*r),gold?[1,.78+R()*.15,.35]:[k,k*.85,k],start+t*1.2+R()*.3,gold?.035:.05);
+  }
+}
+cone(-1.3,1.0,.22,2.15,.55,15,0,26000,.3);
+cone(-1.3,.55,.24,1.95,.45,13,.5,16000,.8);
+cone(-2.2,-1.3,.8,.22,0,12,0,5000,0);
+
+// roses on a dome
+function rose(center,axis,size,start){
+  const rot=new T.Quaternion().setFromUnitVectors(up,axis),turn=R()*TAU;
+  for(let i=0;i<14;i++){
+    const f=i/13;
+    for(let j=0;j<120;j++){
+      const u=R()*2-1,v=Math.sqrt(R());
+      const th=turn+i*2.39996+u*(1.5-.45*f);
+      const r=(.15+.85*f)*Math.pow(Math.sin(v*1.57),.6)+.18*f*v*v*v;
+      const y=(.75-.35*f)*v-.2*f*v*v*v-.15*u*u*v*v;
+      const p=V(Math.cos(th)*r,y,Math.sin(th)*r).multiplyScalar(size).applyQuaternion(rot).add(center);
+      const rim=v>.93?1:0,l=.25+.55*v*v+.15*f;
+      add(p,[l+rim*.3,rim*.12,.03+rim*.08],start+R()*.6,.035);
+    }
+  }
+}
+const dome=(a,rho)=>V(1.75*rho*Math.cos(a),1.85-.85*rho*rho,1.75*rho*Math.sin(a));
+for(let i=0;i<52;i++){
+  const rho=Math.sqrt((i+.5)/52),a=i*2.39996;
+  rose(dome(a,rho),V(rho*Math.cos(a),1,rho*Math.sin(a)).normalize(),.29,3.6+rho*2.6);
+}
+// leaves
+for(let i=0;i<26;i++){
+  const a=R()*TAU,rho=.3+R()*.75,base=dome(a,rho);
+  const d=V(Math.cos(a),.7,Math.sin(a)).normalize(),side=V(-Math.sin(a),0,Math.cos(a)),t0=5.5+R();
+  for(let j=0;j<260;j++){
+    const s=R(),u=R()*2-1;
+    const p=base.clone().addScaledVector(d,s*.6).addScaledVector(side,u*.14*Math.sin(s*3.14));
+    add(p,[.05,Math.abs(u)<.08?.55:.22+R()*.18,.1],t0,.035);
+  }
+}
+// red satin bow
+for(let i=0;i<9000;i++){
+  const s=i%2?1:-1,q=R()*TAU,w=R()-.5;let x,y;
+  if(i<6000){const k=(1+w*.35);x=s*(.45+.45*Math.cos(q)*k);y=.22*Math.sin(q)*k+s*x*.12}
+  else{const t=R();x=s*(.08+t*.5+w*.14);y=-t*.85}
+  const l=.6+.4*Math.abs(Math.sin(q*2+w*3));
+  add(V(x,y-1.05,.95+R()*.06),[l,.02,.07],8+R()*.7,.045);
+}
+add(V(0,-1.05,1.05),[1,.1,.15],8.5,.22);
+// falling petals and gold dust
+for(let i=0;i<260;i++)add(V(R()*7-3.5,R()*7,R()*5-2.5),[.9,.03,.1],2+R()*3,.05+R()*.05,1);
+for(let i=0;i<500;i++)add(V(R()*8-4,R()*7,R()*6-4),[1,.82,.45],R()*2,.015+R()*.015,1);
+
+const g=new T.BufferGeometry();
+g.setAttribute('position',new T.Float32BufferAttribute(P,3));
+g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+g.setAttribute('d',new T.Float32BufferAttribute(D,3));
+const mat=new T.ShaderMaterial({uniforms:{t:{value:0},k:{value:1}},vertexColors:true,
+vertexShader:`uniform float t,k;attribute vec3 d;varying vec3 c;
+void main(){vec3 p=position;float e=clamp((t-d.x)/1.6,0.,1.);e=1.-pow(1.-e,3.);
+if(d.z>.5){p.y=mod(p.y-t*(.25+fract(d.y*91.)*.5),7.)-3.;p.x+=sin(t+p.z*3.)*.2;c=color;}
+else{float a=(1.-e)*(5.+p.y),r=1.+(1.-e)*1.6,s=sin(a),o=cos(a);
+p.xz=mat2(o,s,-s,o)*p.xz*r;p.y=mix(p.y*.4-.3,p.y,e);c=mix(vec3(.75),color,e);}
+vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;
+gl_PointSize=d.y*k/-m.z*step(d.x,t);}`,
+fragmentShader:`varying vec3 c;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(c,1.);}`});
+const pts=new T.Points(g,mat);pts.frustumCulled=false;scene.add(pts);
+
+let W=1,H=1;
+function size(){W=box.clientWidth;H=box.clientHeight;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();
+mat.uniforms.k.value=H*dpr*1.54}
+addEventListener('resize',size);size();
+
+const code=document.getElementById('j').textContent.trim().split('\n'),out=document.getElementById('c');
+const src=code.map((l,i)=>String(i+1).padStart(3)+'  '+l).join('\n');
+let t0=performance.now();
+box.onclick=()=>t0=performance.now();
+(function loop(now){
+  const t=Math.max(0,((now||t0)-t0)/1000);
+  mat.uniforms.t.value=t;
+  const zoom=Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-9)/4))*Math.PI));
+  const d=Math.max(10,2.9/(.325*cam.aspect))*(1-.3*zoom);
+  cam.position.set(0,d*.5,d*.87);cam.lookAt(0,.1,0);
+  scene.rotation.y=Math.sin(t*.35)*.5;
+  if(t<8)scene.rotation.y+=(8-t)*.12;
+  out.textContent=src.slice(0,Math.floor(src.length*Math.min(1,t/15))).split('\n').slice(-30).join('\n')+'█';
+  // the bow stays facing the camera
+  if(t>9)scene.rotation.y*=Math.max(0,1-(t-9)/3);
+  ren.render(scene,cam);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
